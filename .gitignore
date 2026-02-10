@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+
+# Django / environment
+venv/
+env/
+.env
+.env.*
+*.sqlite3
+/db.sqlite3
+
+# Migrations cache
+*/migrations/__pycache__/
+
+# IDE / tooling
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+

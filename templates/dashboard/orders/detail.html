@@ -1,0 +1,114 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Order #{{ order.id }}</h2>
+    <a href="{{ url('dashboard:order-list') }}" class="btn btn-outline-secondary">Back to Orders</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <strong>Order Info</strong>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> {{ order.status }}</p>
+                <p><strong>Created:</strong> {{ order.created_at }}</p>
+                <p><strong>Updated:</strong> {{ order.updated_at }}</p>
+                <p><strong>Coupon:</strong> {{ order.coupon_code or '-' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <strong>Customer</strong>
+            </div>
+            <div class="card-body">
+                {% if order.user %}
+                    <p><strong>User:</strong> {{ order.user.email }}</p>
+                {% else %}
+                    <p><strong>Guest Name:</strong> {{ order.guest_name or '-' }}</p>
+                    <p><strong>Guest Email:</strong> {{ order.guest_email or '-' }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-3">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <strong>Items</strong>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all() %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ item.price_at_purchase }}</td>
+                                    <td>${{ item.subtotal }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">No items.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <strong>Totals</strong>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Subtotal:</strong> ${{ order.subtotal }}</p>
+                <p class="mb-1"><strong>Shipping:</strong> ${{ order.shipping }}</p>
+                <p class="mb-1"><strong>Discount:</strong> -${{ order.discount }}</p>
+                <hr>
+                <p class="fs-5"><strong>Total:</strong> ${{ order.total }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <strong>Update Status</strong>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url('dashboard:order-update-status', order.id) }}">
+                    {{ csrf_input }}
+                    <div class="mb-3">
+                        <label for="id_status" class="form-label">Status</label>
+                        <select name="status" id="id_status" class="form-select">
+                            <option value="pending" {{ 'selected' if order.status == 'pending' else '' }}>Pending</option>
+                            <option value="shipped" {{ 'selected' if order.status == 'shipped' else '' }}>Shipped</option>
+                            <option value="cancelled" {{ 'selected' if order.status == 'cancelled' else '' }}>Cancelled</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Status</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

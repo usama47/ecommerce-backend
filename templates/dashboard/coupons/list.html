@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Coupons{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Coupons</h2>
+    <a href="{{ url('dashboard:coupon-add') }}" class="btn btn-primary">Add Coupon</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Type</th>
+                    <th>Value</th>
+                    <th>Active</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Used / Limit</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for coupon in coupons %}
+                    <tr>
+                        <td>{{ coupon.code }}</td>
+                        <td>{{ coupon.discount_type }}</td>
+                        <td>{{ coupon.discount_value }}</td>
+                        <td>
+                            {% if coupon.active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ coupon.start_date }}</td>
+                        <td>{{ coupon.end_date }}</td>
+                        <td>
+                            {{ coupon.used_count }} /
+                            {% if coupon.usage_limit %}{{ coupon.usage_limit }}{% else %}&infin;{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url('dashboard:coupon-edit', coupon.id) }}" class="btn btn-sm btn-outline-secondary">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No coupons found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
