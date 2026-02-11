@@ -31,11 +31,21 @@
 
                 <div class="col-md-6">
                     <label class="form-label">Start Date</label>
-                    <input type="datetime-local" name="start_date" class="form-control">
+                    <input
+                        type="datetime-local"
+                        name="start_date"
+                        class="form-control"
+                        value="{{ coupon.start_date.strftime('%Y-%m-%dT%H:%M') if coupon else '' }}"
+                    >
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">End Date</label>
-                    <input type="datetime-local" name="end_date" class="form-control">
+                    <input
+                        type="datetime-local"
+                        name="end_date"
+                        class="form-control"
+                        value="{{ coupon.end_date.strftime('%Y-%m-%dT%H:%M') if coupon else '' }}"
+                    >
                 </div>
 
                 <div class="col-md-4">
@@ -55,6 +65,43 @@
                         <label class="form-check-label" for="id_active_coupon">
                             Active
                         </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check mt-2">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="apply_to_all"
+                            id="id_apply_to_all"
+                            {% if not coupon or coupon.apply_to_all %}checked{% endif %}
+                        >
+                        <label class="form-check-label" for="id_apply_to_all">
+                            Apply to all products
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Applicable Products (if not applying to all)</label>
+                    <select
+                        name="applicable_products"
+                        class="form-select"
+                        multiple
+                        size="6"
+                    >
+                        {% for product in products %}
+                            <option
+                                value="{{ product.id }}"
+                                {% if coupon and not coupon.apply_to_all and product in coupon.applicable_products.all() %}selected{% endif %}
+                            >
+                                {{ product.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">
+                        Hold Ctrl (Windows) or Cmd (Mac) to select multiple products.
                     </div>
                 </div>
             </div>
